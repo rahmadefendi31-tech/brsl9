@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Matematika: Bangun Ruang Sisi Lengkung</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Three.js untuk Visualisasi 3D -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Chart.js untuk Grafik Dashboard Guru -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary-blue: #2563EB;
+      --light-blue: #EFF6FF;
+      --primary-green: #10B981;
+      --light-green: #ECFDF5;
+      --primary-orange: #F97316;
+      --light-orange: #FFF7ED;
+      --dark-text: #1E293B;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #F0F9FF;
+      color: var(--dark-text);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .brand-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animasi Floating Halaman Pembuka */
+    @keyframes float {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+    .floating-anim {
+      animation: float 3.5s ease-in-out infinite;
+    }
+
+    /* Navbar & Navigasi */
+    .navbar-custom {
+      background: linear-gradient(135deg, var(--primary-blue), #1D4ED8);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .nav-pill-btn {
+      border-radius: 50px;
+      font-weight: 700;
+      padding: 8px 16px;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    .nav-pill-btn:hover, .nav-pill-btn.active {
+      background-color: var(--primary-orange) !important;
+      color: white !important;
+      transform: translateY(-2px);
+    }
+
+    /* Card Styling */
+    .edu-card {
+      border: none;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      transition: transform 0.25s ease;
+      background: white;
+    }
+    .edu-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .formula-box {
+      background: linear-gradient(135deg, var(--light-blue), #DBEAFE);
+      border-left: 5px solid var(--primary-blue);
+      border-radius: 12px;
+      padding: 15px;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* Canvas 3D */
+    #canvas3d-container {
+      width: 100%;
+      height: 360px;
+      background: radial-gradient(circle, #1E293B 0%, #0F172A 100%);
+      border-radius: 20px;
+      cursor: grab;
+      position: relative;
+      overflow: hidden;
+    }
+    #canvas3d-container:active {
+      cursor: grabbing;
+    }
+
+    /* Tombol Ramah Sentuhan HP */
+    .btn-touch {
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    /* Section Visibility */
+    .app-section {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+    .app-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Option Button Kuis */
+    .quiz-option {
+      text-align: left;
+      padding: 14px 18px;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: white;
+      font-weight: 600;
+      width: 100%;
+      transition: all 0.2s;
+    }
+    .quiz-option:hover:not(:disabled) {
+      border-color: var(--primary-blue);
+      background-color: var(--light-blue);
+    }
+    .quiz-option.selected {
+      border-color: var(--primary-blue);
+      background-color: #DBEAFE;
+      color: var(--primary-blue);
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      .app-section { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-custom sticky-top no-print">
+    <div class="container">
+      <a class="navbar-brand brand-font fs-4 d-flex align-items-center gap-2" href="#" onclick="showSection('home')">
+        <i class="bi bi-cone-striped text-warning fs-3"></i>
+        <span>Petualangan Matematika</span>
+      </a>
+      <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto gap-1 py-2 py-lg-0">
+          <li class="nav-item"><button class="btn text-white nav-pill-btn active" onclick="showSection('home', this)"><i class="bi bi-house-door"></i> Beranda</button></li>
+          <li class="nav-item"><button class="btn text-white nav-pill-btn" onclick="showSection('petunjuk', this)"><i class="bi bi-info-circle"></i> Petunjuk & Tujuan</button></li>
+          <li class="nav-item"><button class="btn text-white nav-pill-btn" onclick="showSection('materi', this)"><i class="bi bi-book"></i> Materi</button></li>
+          <li class="nav-item"><button class="btn text-white nav-pill-btn" onclick="showSection('eksplorasi', this)"><i class="bi bi-box"></i> Eksplorasi 3D</button></li>
+          <li class="nav-item"><button class="btn text-white nav-pill-btn" onclick="showSection('simulasi', this)"><i class="bi bi-calculator"></i> Simulasi</button></li>
+          <li class="nav-item"><button class="btn text-white nav-pill-btn" onclick="showSection('game', this)"><i class="bi bi-controller"></i> Game</button></li>
+          <li class="nav-item"><button class="btn text-white nav-pill-btn" onclick="showSection('kuis', this)"><i class="bi bi-pencil-square"></i> Kuis</button></li>
+          <li class="nav-item"><button class="btn text-white nav-pill-btn" onclick="showSection('rekap', this)"><i class="bi bi-bar-chart-line"></i> Rekap Guru</button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container my-4 pb-5">
+
+    <!-- 1. HALAMAN PEMBUKA (HOME) -->
+    <section id="sec-home" class="app-section active">
+      <div class="edu-card p-4 p-md-5 text-center" style="background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 50%, #FFF7ED 100%);">
+        <div class="row align-items-center">
+          <div class="col-lg-7 text-lg-start">
+            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill mb-3 fs-6">
+              <i class="bi bi-stars"></i> Matematika SMP Kelas VII
+            </span>
+            <h1 class="display-5 fw-bold text-primary mb-3">
+              PETUALANGAN MATEMATIKA:<br>
+              <span style="color: var(--primary-orange);">MENJELAJAHI BANGUN RUANG SISI LENGKUNG</span>
+            </h1>
+            <p class="lead text-secondary mb-4">
+              Ayo temukan rahasia rumus <strong>Tabung, Kerucut, dan Bola</strong> melalui visualisasi 3D interaktif, simulasi hitung cerdas, permainan seru, dan tantangan kuis!
+            </p>
+            <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+              <button class="btn btn-primary btn-touch shadow" onclick="showSection('materi')">
+                <i class="bi bi-rocket-takeoff me-2"></i> Mulai Belajar
+              </button>
+              <button class="btn btn-success btn-touch shadow" onclick="showSection('eksplorasi')">
+                <i class="bi bi-cube me-2"></i> Lihat Model 3D
+              </button>
+              <button class="btn btn-warning btn-touch shadow text-dark" onclick="showSection('game')">
+                <i class="bi bi-joystick me-2"></i> Main Game
+              </button>
+            </div>
+          </div>
+          <div class="col-lg-5 mt-4 mt-lg-0">
+            <!-- Ilustrasi SVG Animasi Edukatif -->
+            <div class="floating-anim">
+              <svg viewBox="0 0 320 260" class="w-100" style="max-width: 340px;">
+                <!-- Bola -->
+                <circle cx="240" cy="175" r="55" fill="#10B981" />
+                <ellipse cx="240" cy="175" rx="55" ry="18" fill="none" stroke="#A7F3D0" stroke-width="3" stroke-dasharray="6 4"/>
+                <circle cx="222" cy="155" r="12" fill="rgba(255,255,255,0.35)" />
+                <!-- Tabung -->
+                <rect x="35" y="95" width="85" height="125" fill="#2563EB" />
+                <ellipse cx="77.5" cy="220" rx="42.5" ry="15" fill="#1D4ED8" />
+                <ellipse cx="77.5" cy="95" rx="42.5" ry="15" fill="#60A5FA" />
+                <!-- Kerucut -->
+                <polygon points="165,30 115,175 215,175" fill="#F97316" />
+                <ellipse cx="165" cy="175" rx="50" ry="14" fill="#EA580C" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Cepat -->
+      <div class="row g-3 mt-3">
+        <div class="col-6 col-md-3">
+          <div class="edu-card p-3 text-center h-100" role="button" onclick="showSection('petunjuk')">
+            <div class="fs-1 text-primary"><i class="bi bi-compass"></i></div>
+            <h5 class="mt-2">Petunjuk & Tujuan</h5>
+            <small class="text-muted">Panduan penggunaan & target belajar</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="edu-card p-3 text-center h-100" role="button" onclick="showSection('simulasi')">
+            <div class="fs-1 text-success"><i class="bi bi-sliders"></i></div>
+            <h5 class="mt-2">Simulasi Rumus</h5>
+            <small class="text-muted">Ubah ukuran & lihat hasilnya otomatis</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="edu-card p-3 text-center h-100" role="button" onclick="showSection('kuis')">
+            <div class="fs-1 text-warning"><i class="bi bi-patch-check"></i></div>
+            <h5 class="mt-2">Kuis Evaluasi</h5>
+            <small class="text-muted">15 soal interaktif + pembahasan</small>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="edu-card p-3 text-center h-100" role="button" onclick="showSection('rekap')">
+            <div class="fs-1 text-danger"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+            <h5 class="mt-2">Dashboard Guru</h5>
+            <small class="text-muted">Rekap Spreadsheet & Laporan Docs</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 & 3. MENU PETUNJUK PENGGUNAAN & TUJUAN PEMBELAJARAN -->
+    <section id="sec-petunjuk" class="app-section">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="edu-card p-4 h-100">
+            <h3 class="text-primary mb-3"><i class="bi bi-signpost-split me-2"></i>Petunjuk Penggunaan</h3>
+            <ol class="list-group list-group-numbered list-group-flush">
+              <li class="list-group-item"><strong>Pahami Tujuan:</strong> Baca capaian & tujuan pembelajaran di samping agar tahu target belajarmu.</li>
+              <li class="list-group-item"><strong>Pelajari Materi:</strong> Buka menu <em>Materi</em> untuk memahami Tabung, Kerucut, dan Bola lengkap dengan contoh soal.</li>
+              <li class="list-group-item"><strong>Putar Objek 3D:</strong> Gunakan menu <em>Eksplorasi 3D</em> untuk memutar bangun ruang dan melihat jaring-jaringnya.</li>
+              <li class="list-group-item"><strong>Uji Coba Simulasi:</strong> Masukkan angka jari-jari & tinggi pada menu <em>Simulasi</em> untuk berlatih menghitung.</li>
+              <li class="list-group-item"><strong>Bermain Game:</strong> Asah kecepatan berpikir lewat 3 permainan edukatif di menu <em>Game</em>.</li>
+              <li class="list-group-item"><strong>Kerjakan Kuis:</strong> Isi identitas lalu kerjakan 15 soal kuis. Nilai otomatis tersimpan ke rekap guru!</li>
+            </ol>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="edu-card p-4 h-100" style="border-top: 6px solid var(--primary-green);">
+            <h3 class="text-success mb-3"><i class="bi bi-bullseye me-2"></i>Capaian & Tujuan Pembelajaran</h3>
+            <div class="alert alert-success">
+              <strong>Capaian Pembelajaran:</strong><br>
+              Peserta didik mampu menghitung volume dan luas permukaan bangun ruang sisi lengkung.
+            </div>
+            <p class="fw-bold mb-2">Setelah mengikuti pembelajaran ini, kamu diharapkan mampu:</p>
+            <ul class="list-unstyled">
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Mengidentifikasi karakteristik tabung, kerucut, dan bola.</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Menjelaskan unsur-unsur bangun ruang sisi lengkung.</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Menentukan rumus volume tabung, kerucut, dan bola.</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Menentukan rumus luas permukaan tabung, kerucut, dan bola.</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Menghitung volume bangun ruang sisi lengkung.</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Menghitung luas permukaan bangun ruang sisi lengkung.</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Menyelesaikan masalah kontekstual kehidupan sehari-hari.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MENU MATERI PEMBELAJARAN -->
+    <section id="sec-materi" class="app-section">
+      <div class="edu-card p-4">
+        <h2 class="text-primary mb-3"><i class="bi bi-book-half me-2"></i>Materi Bangun Ruang Sisi Lengkung</h2>
+        
+        <!-- Tabs Subbab -->
+        <ul class="nav nav-pills mb-4 gap-2" id="materiTabs">
+          <li class="nav-item">
+            <button class="nav-link active fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tab-tabung">1. TABUNG</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tab-kerucut">2. KERUCUT</button>
+          </li>
+          <li class="nav-item">
+            <button class="nav-link fw-bold px-4" data-bs-toggle="pill" data-bs-target="#tab-bola">3. BOLA</button>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- SUBBAB 1: TABUNG -->
+          <div class="tab-pane fade show active" id="tab-tabung">
+            <div class="row g-4">
+              <div class="col-md-7">
+                <h4 class="text-primary">Pengertian & Unsur-Unsur Tabung</h4>
+                <p><strong>Tabung</strong> adalah bangun ruang sisi lengkung yang dibentuk oleh dua buah lingkaran identik yang sejajar (alas dan tutup) dan sebuah persegi panjang yang mengelilingi kedua lingkaran tersebut (selimut tabung).</p>
+                <ul>
+                  <li><strong>Alas & Tutup:</strong> Berbentuk lingkaran kongruen dengan jari-jari ($r$).</li>
+                  <li><strong>Jari-jari ($r$):</strong> Jarak dari titik pusat lingkaran ke tepi lingkaran.</li>
+                  <li><strong>Diameter ($d$):</strong> Garis tengah lingkaran ($d = 2 \times r$).</li>
+                  <li><strong>Tinggi ($t$):</strong> Jarak tegak lurus antara bidang alas dan tutup tabung.</li>
+                  <li><strong>Selimut Tabung:</strong> Sisi lengkung yang jika dibentangkan berbentuk persegi panjang dengan panjang $2\pi r$ dan lebar $t$.</li>
+                </ul>
+                <div class="formula-box mb-3">
+                  <div>📐 Volume Tabung = $\pi \times r^2 \times t$</div>
+                  <div>📐 Luas Selimut = $2 \times \pi \times r \times t$</div>
+                  <div>📐 Luas Permukaan = $2 \times \pi \times r \times (r + t)$</div>
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="p-3 bg-light rounded-4 text-center border">
+                  <h6 class="fw-bold">Jaring-Jaring Tabung</h6>
+                  <svg viewBox="0 0 260 210" class="w-100" style="max-width: 240px;">
+                    <circle cx="130" cy="35" r="28" fill="#60A5FA" stroke="#1D4ED8" stroke-width="2"/>
+                    <text x="125" y="40" font-size="12" fill="#1E3A8A" font-weight="bold">r</text>
+                    <rect x="40" y="65" width="180" height="80" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2"/>
+                    <text x="95" y="105" font-size="12" fill="#1E3A8A" font-weight="bold">Selimut (2πr × t)</text>
+                    <circle cx="130" cy="175" r="28" fill="#60A5FA" stroke="#1D4ED8" stroke-width="2"/>
+                  </svg>
+                  <button class="btn btn-sm btn-primary mt-2" onclick="open3DShape('tabung')">Lihat Tabung 3D Interaktif</button>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-info mt-3">
+              <h6 class="fw-bold"><i class="bi bi-lightbulb-fill text-warning"></i> Contoh Soal & Pembahasan Tabung:</h6>
+              <p class="mb-1"><strong>Soal:</strong> Sebuah kaleng susu berbentuk tabung memiliki jari-jari $7\text{ cm}$ dan tinggi $10\text{ cm}$. Hitunglah volume dan luas permukaan kaleng tersebut! ($\pi = \frac{22}{7}$)</p>
+              <hr>
+              <p class="mb-1"><strong>Langkah 1 (Volume):</strong><br>
+              $V = \pi \times r^2 \times t = \frac{22}{7} \times 7 \times 7 \times 10 = 22 \times 7 \times 10 = \mathbf{1.540\text{ cm}^3}$</p>
+              <p class="mb-0"><strong>Langkah 2 (Luas Permukaan):</strong><br>
+              $LP = 2 \times \pi \times r \times (r + t) = 2 \times \frac{22}{7} \times 7 \times (7 + 10) = 44 \times 17 = \mathbf{748\text{ cm}^2}$</p>
+            </div>
+          </div>
+
+          <!-- SUBBAB 2: KERUCUT -->
+          <div class="tab-pane fade" id="tab-kerucut">
+            <div class="row g-4">
+              <div class="col-md-7">
+                <h4 style="color: var(--primary-orange);">Pengertian & Unsur-Unsur Kerucut</h4>
+                <p><strong>Kerucut</strong> adalah bangun ruang sisi lengkung yang memiliki satu alas berbentuk lingkaran dan satu titik puncak yang dihubungkan oleh selimut lengkung (juring lingkaran).</p>
+                <ul>
+                  <li><strong>Alas:</strong> Berbentuk lingkaran dengan jari-jari ($r$) dan diameter ($d = 2r$).</li>
+                  <li><strong>Tinggi ($t$):</strong> Jarak tegak lurus dari titik puncak ke pusat lingkaran alas.</li>
+                  <li><strong>Garis Pelukis ($s$):</strong> Jarak dari titik puncak ke keliling alas. Berlaku Teorema Pythagoras: $s = \sqrt{r^2 + t^2}$.</li>
+                  <li><strong>Selimut Kerucut:</strong> Sisi lengkung yang jika dibuka berbentuk juring lingkaran.</li>
+                </ul>
+                <div class="formula-box mb-3" style="background: var(--light-orange); border-color: var(--primary-orange);">
+                  <div>📐 Volume Kerucut = $\frac{1}{3} \times \pi \times r^2 \times t$</div>
+                  <div>📐 Luas Selimut = $\pi \times r \times s$</div>
+                  <div>📐 Luas Permukaan = $\pi \times r \times (r + s)$</div>
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="p-3 bg-light rounded-4 text-center border">
+                  <h6 class="fw-bold">Jaring-Jaring Kerucut</h6>
+                  <svg viewBox="0 0 260 210" class="w-100" style="max-width: 240px;">
+                    <path d="M130,20 L55,115 A95,95 0 0,0 205,115 Z" fill="#FDBA74" stroke="#EA580C" stroke-width="2"/>
+                    <text x="115" y="85" font-size="12" fill="#9A3412" font-weight="bold">Selimut</text>
+                    <circle cx="130" cy="165" r="30" fill="#FB923C" stroke="#EA580C" stroke-width="2"/>
+                    <text x="118" y="170" font-size="12" fill="#9A3412" font-weight="bold">Alas</text>
+                  </svg>
+                  <button class="btn btn-sm btn-warning mt-2" onclick="open3DShape('kerucut')">Lihat Kerucut 3D Interaktif</button>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-warning mt-3">
+              <h6 class="fw-bold"><i class="bi bi-lightbulb-fill"></i> Contoh Soal & Pembahasan Kerucut:</h6>
+              <p class="mb-1"><strong>Soal:</strong> Topi ulang tahun berbentuk kerucut memiliki jari-jari $6\text{ cm}$ dan tinggi $8\text{ cm}$. Hitunglah volume dan luas permukaan topi jika alasnya tertutup! ($\pi = 3,14$)</p>
+              <hr>
+              <p class="mb-1"><strong>Langkah 1 (Cari garis pelukis $s$):</strong><br>
+              $s = \sqrt{r^2 + t^2} = \sqrt{6^2 + 8^2} = \sqrt{36 + 64} = \sqrt{100} = 10\text{ cm}$</p>
+              <p class="mb-1"><strong>Langkah 2 (Volume):</strong><br>
+              $V = \frac{1}{3} \times 3,14 \times 6^2 \times 8 = 3,14 \times 12 \times 8 = \mathbf{301,44\text{ cm}^3}$</p>
+              <p class="mb-0"><strong>Langkah 3 (Luas Permukaan):</strong><br>
+              $LP = 3,14 \times 6 \times (6 + 10) = 18,84 \times 16 = \mathbf{301,44\text{ cm}^2}$</p>
+            </div>
+          </div>
+
+          <!-- SUBBAB 3: BOLA -->
+          <div class="tab-pane fade" id="tab-bola">
+            <div class="row g-4">
+              <div class="col-md-7">
+                <h4 class="text-success">Pengertian & Unsur-Unsur Bola</h4>
+                <p><strong>Bola</strong> adalah bangun ruang sisi lengkung yang dibentuk dari tak hingga lingkaran berjari-jari sama panjang dan berpusat pada satu titik yang sama. Bola hanya memiliki <strong>1 sisi lengkung</strong> dan tidak memiliki rusuk maupun titik sudut.</p>
+                <ul>
+                  <li><strong>Titik Pusat Bola:</strong> Titik di bagian dalam bola yang berjarak sama ke semua titik di permukaan bola.</li>
+                  <li><strong>Jari-jari ($r$):</strong> Jarak dari titik pusat bola ke permukaan bola.</li>
+                  <li><strong>Diameter ($d$):</strong> Tali busur terpanjang yang melewati titik pusat bola ($d = 2r$).</li>
+                  <li><strong>Penerapan Sehari-hari:</strong> Bola sepak, kelereng, globe (bola dunia), buah semangka, dan lampu taman bulat.</li>
+                </ul>
+                <div class="formula-box mb-3" style="background: var(--light-green); border-color: var(--primary-green);">
+                  <div>📐 Volume Bola = $\frac{4}{3} \times \pi \times r^3$</div>
+                  <div>📐 Luas Permukaan Bola = $4 \times \pi \times r^2$</div>
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="p-3 bg-light rounded-4 text-center border">
+                  <h6 class="fw-bold">Struktur Bola</h6>
+                  <svg viewBox="0 0 220 190" class="w-100" style="max-width: 210px;">
+                    <circle cx="110" cy="95" r="70" fill="#6EE7B7" stroke="#059669" stroke-width="2"/>
+                    <ellipse cx="110" cy="95" rx="70" ry="20" fill="none" stroke="#047857" stroke-width="2" stroke-dasharray="4 4"/>
+                    <line x1="110" y1="95" x2="180" y2="95" stroke="#DC2626" stroke-width="3"/>
+                    <circle cx="110" cy="95" r="4" fill="#DC2626"/>
+                    <text x="138" y="88" font-size="14" fill="#DC2626" font-weight="bold">r</text>
+                  </svg>
+                  <button class="btn btn-sm btn-success mt-2" onclick="open3DShape('bola')">Lihat Bola 3D Interaktif</button>
+                </div>
+              </div>
+            </div>
+            <div class="alert alert-success mt-3">
+              <h6 class="fw-bold"><i class="bi bi-lightbulb-fill"></i> Contoh Soal & Pembahasan Bola:</h6>
+              <p class="mb-1"><strong>Soal:</strong> Sebuah bola basket memiliki jari-jari $21\text{ cm}$. Hitunglah volume udara di dalam bola dan luas kulit bola tersebut! ($\pi = \frac{22}{7}$)</p>
+              <hr>
+              <p class="mb-1"><strong>Langkah 1 (Volume Bola):</strong><br>
+              $V = \frac{4}{3} \times \frac{22}{7} \times 21 \times 21 \times 21 = 4 \times 22 \times 21 \times 21 = \mathbf{38.808\text{ cm}^3}$</p>
+              <p class="mb-0"><strong>Langkah 2 (Luas Permukaan Bola):</strong><br>
+              $LP = 4 \times \frac{22}{7} \times 21 \times 21 = 4 \times 22 \times 3 \times 21 = \mathbf{5.544\text{ cm}^2}$</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MENU EKSPLORASI BANGUN RUANG 3D -->
+    <section id="sec-eksplorasi" class="app-section">
+      <div class="edu-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+          <div>
+            <h2 class="text-primary mb-0"><i class="bi bi-box-seam me-2"></i>Eksplorasi Bangun Ruang 3D</h2>
+            <small class="text-muted">Geser layar (drag) untuk memutar objek 360° & gunakan kontrol di bawah!</small>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary fw-bold" onclick="set3DShape('tabung')">Tabung</button>
+            <button class="btn btn-warning fw-bold" onclick="set3DShape('kerucut')">Kerucut</button>
+            <button class="btn btn-success fw-bold" onclick="set3DShape('bola')">Bola</button>
+          </div>
+        </div>
+
+        <div class="row g-4 align-items-center">
+          <div class="col-lg-8">
+            <div id="canvas3d-container"></div>
+          </div>
+          <div class="col-lg-4">
+            <div class="p-3 bg-light rounded-4 border">
+              <h5 id="info3d-title" class="text-primary fw-bold">Model 3D: Tabung</h5>
+              <p id="info3d-desc" class="small text-secondary">Memiliki 2 sisi datar berbentuk lingkaran (alas & tutup) dan 1 sisi lengkung (selimut).</p>
+              
+              <div class="mb-3">
+                <label class="form-label fw-bold small">Mode Tampilan:</label>
+                <div class="d-grid gap-2">
+                  <button class="btn btn-outline-primary btn-sm" onclick="toggleWireframe()">
+                    <i class="bi bi-grid-3x3"></i> Ubah Mode Rangka (Wireframe)
+                  </button>
+                  <button class="btn btn-outline-success btn-sm" onclick="toggleAutoRotate()">
+                    <i class="bi bi-arrow-repeat"></i> Putar Otomatis (On/Off)
+                  </button>
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label fw-bold small">Ubah Skala Jari-Jari ($r$): <span id="lbl-scale-r">1.0</span>x</label>
+                <input type="range" class="form-range" min="0.5" max="1.6" step="0.1" value="1" oninput="update3DScale(this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. MENU SIMULASI DAN LATIHAN SOAL -->
+    <section id="sec-simulasi" class="app-section">
+      <div class="row g-4">
+        <!-- Kalkulator Simulasi -->
+        <div class="col-lg-6">
+          <div class="edu-card p-4 h-100">
+            <h3 class="text-primary mb-3"><i class="bi bi-calculator-fill me-2"></i>Simulasi Hitung Otomatis</h3>
+            <p class="small text-muted">Pilih bangun ruang dan masukkan ukurannya untuk melihat proses perhitungan langkah demi langkah.</p>
+            
+            <div class="mb-3">
+              <label class="form-label fw-bold">Pilih Bangun Ruang:</label>
+              <select id="sim-shape" class="form-select" onchange="toggleSimInputs()">
+                <option value="tabung">Tabung</option>
+                <option value="kerucut">Kerucut</option>
+                <option value="bola">Bola</option>
+              </select>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-bold">Jari-jari ($r$) cm:</label>
+                <input type="number" id="sim-r" class="form-control" value="7" min="1">
+              </div>
+              <div class="col-6" id="sim-t-group">
+                <label class="form-label fw-bold">Tinggi ($t$) cm:</label>
+                <input type="number" id="sim-t" class="form-control" value="10" min="1">
+              </div>
+            </div>
+
+            <button class="btn btn-primary w-100 btn-touch mb-3" onclick="hitungSimulasi()">
+              <i class="bi bi-lightning-charge-fill"></i> Hitung Volume & Luas Permukaan
+            </button>
+
+            <div id="sim-result" class="p-3 rounded-4 bg-light border">
+              Klik tombol hitung untuk melihat hasil dan langkah penyelesaiannya!
+            </div>
+          </div>
+        </div>
+
+        <!-- Latihan Soal Mandiri dengan Umpan Balik Langsung -->
+        <div class="col-lg-6">
+          <div class="edu-card p-4 h-100" style="border-top: 6px solid var(--primary-orange);">
+            <h3 style="color: var(--primary-orange);" class="mb-3"><i class="bi bi-pencil-fill me-2"></i>Latihan Soal Interaktif</h3>
+            <p class="small text-muted">Latih kemampuanmu sebelum masuk ke Kuis Evaluasi! (Gunakan $\pi = \frac{22}{7}$ untuk kelipatan 7, atau $3,14$)</p>
+            
+            <div id="latihan-box" class="p-3 bg-light rounded-4 mb-3">
+              <span class="badge bg-primary mb-2" id="lat-kategori">Tabung</span>
+              <p class="fw-bold fs-5" id="lat-soal">Sebuah tabung berjari-jari 7 cm dan tinggi 5 cm. Berapa volumenya (cm³)?</p>
+              <div class="input-group mb-2">
+                <input type="number" step="0.01" id="lat-jawaban" class="form-control" placeholder="Ketik jawaban angka saja...">
+                <button class="btn btn-success fw-bold" onclick="cekLatihan()">Cek Jawaban</button>
+              </div>
+              <div id="lat-feedback" class="mt-2 fw-bold"></div>
+            </div>
+            <button class="btn btn-outline-primary w-100" onclick="soalLatihanBaru()">
+              <i class="bi bi-shuffle"></i> Soal Latihan Berikutnya
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. MENU PERMAINAN EDUKATIF (3 GAME) -->
+    <section id="sec-game" class="app-section">
+      <div class="edu-card p-4">
+        <h2 class="text-primary mb-3"><i class="bi bi-controller me-2"></i>Arena Permainan Edukatif</h2>
+        
+        <ul class="nav nav-pills mb-4 gap-2">
+          <li class="nav-item"><button class="nav-link active fw-bold" data-bs-toggle="pill" data-bs-target="#game1">Game 1: Tebak Bangun Ruang</button></li>
+          <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#game2">Game 2: Petualangan Rumus</button></li>
+          <li class="nav-item"><button class="nav-link fw-bold" data-bs-toggle="pill" data-bs-target="#game3">Game 3: Hitung Cepat (60 Detik)</button></li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- GAME 1: TEBAK BANGUN RUANG -->
+          <div class="tab-pane fade show active" id="game1">
+            <div class="p-4 bg-light rounded-4 text-center">
+              <div class="d-flex justify-content-between mb-3">
+                <span class="badge bg-primary fs-6">Skor Game 1: <span id="g1-score">0</span></span>
+                <span class="badge bg-secondary fs-6">Ronde: <span id="g1-round">1</span></span>
+              </div>
+              <div id="g1-visual" class="my-3" style="height: 150px;"></div>
+              <h5 id="g1-clue" class="mb-3 fw-bold">Benda ini memiliki alas lingkaran dan satu titik puncak. Bangun apakah ini?</h5>
+              <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <button class="btn btn-primary btn-touch" onclick="jawabGame1('Tabung')">Tabung</button>
+                <button class="btn btn-warning btn-touch" onclick="jawabGame1('Kerucut')">Kerucut</button>
+                <button class="btn btn-success btn-touch" onclick="jawabGame1('Bola')">Bola</button>
+              </div>
+              <div id="g1-msg" class="mt-3 fw-bold fs-5"></div>
+            </div>
+          </div>
+
+          <!-- GAME 2: PETUALANGAN MENCARI RUMUS -->
+          <div class="tab-pane fade" id="game2">
+            <div class="p-4 bg-light rounded-4 text-center">
+              <div class="d-flex justify-content-between mb-3">
+                <span class="badge bg-warning text-dark fs-6">Level: <span id="g2-level">1</span> / 5</span>
+                <span class="badge bg-success fs-6">Poin: <span id="g2-score">0</span></span>
+              </div>
+              <h4 id="g2-question" class="mb-4 fw-bold text-primary">Pilih rumus Volume Tabung yang tepat!</h4>
+              <div id="g2-options" class="row g-3 justify-content-center"></div>
+              <div id="g2-msg" class="mt-3 fw-bold fs-5"></div>
+            </div>
+          </div>
+
+          <!-- GAME 3: TANTANGAN HITUNG CEPAT -->
+          <div class="tab-pane fade" id="game3">
+            <div class="row g-4">
+              <div class="col-md-7">
+                <div class="p-4 bg-light rounded-4 text-center">
+                  <div class="d-flex justify-content-between mb-3">
+                    <span class="badge bg-danger fs-6"><i class="bi bi-stopwatch"></i> Waktu: <span id="g3-timer">60</span>s</span>
+                    <span class="badge bg-primary fs-6">Skor: <span id="g3-score">0</span></span>
+                  </div>
+                  <div id="g3-play-area">
+                    <button class="btn btn-success btn-touch" onclick="startGame3()">
+                      <i class="bi bi-play-fill"></i> Mulai Tantangan 60 Detik!
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="p-3 border rounded-4 bg-white">
+                  <h5 class="text-primary fw-bold"><i class="bi bi-trophy-fill text-warning"></i> Papan Peringkat Lokal</h5>
+                  <small class="text-muted d-block mb-2">*Nama disamarkan demi privasi siswa</small>
+                  <ul id="g3-leaderboard" class="list-group list-group-flush small">
+                    <li class="list-group-item d-flex justify-content-between"><span>1. Sis*** A.</span><strong>80 Poin</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>2. Bud*** P.</span><strong>60 Poin</strong></li>
+                    <li class="list-group-item d-flex justify-content-between"><span>3. Cit*** R.</span><strong>40 Poin</strong></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 & 9. MENU KUIS INTERAKTIF & HASIL EVALUASI -->
+    <section id="sec-kuis" class="app-section">
+      <!-- Form Identitas Sebelum Mulai -->
+      <div id="quiz-intro" class="edu-card p-4 mx-auto" style="max-width: 600px;">
+        <h3 class="text-primary text-center mb-3"><i class="bi bi-person-badge me-2"></i>Identitas Peserta Kuis</h3>
+        <div class="alert alert-info small">
+          <strong>Ketentuan Kuis:</strong> 15 Soal (10 Pilihan Ganda + 5 Isian Singkat). Setelah jawaban dikirim, jawaban tidak dapat diubah.
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-bold">Nama Lengkap:</label>
+          <input type="text" id="q-nama" class="form-control" placeholder="Contoh: Ahmad Fauzan">
+        </div>
+        <div class="row g-2 mb-4">
+          <div class="col-6">
+            <label class="form-label fw-bold">Kelas:</label>
+            <select id="q-kelas" class="form-select">
+              <option value="VII-A">VII-A</option>
+              <option value="VII-B">VII-B</option>
+              <option value="VII-C">VII-C</option>
+              <option value="VII-D">VII-D</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-bold">Nomor Absen:</label>
+            <input type="number" id="q-absen" class="form-control" min="1" max="50" placeholder="Contoh: 12">
+          </div>
+        </div>
+        <button class="btn btn-primary w-100 btn-touch" onclick="mulaiKuis()">
+          <i class="bi bi-play-circle-fill me-2"></i> Mulai Kerjakan Kuis
+        </button>
+      </div>
+
+      <!-- Area Pengerjaan Kuis (Satu per Satu) -->
+      <div id="quiz-play" class="edu-card p-4 mx-auto d-none" style="max-width: 750px;">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-primary" id="q-progress-text">Soal 1 dari 15</span>
+          <span class="badge bg-warning text-dark" id="q-level-badge">Tingkat: Mudah</span>
+        </div>
+        <div class="progress mb-4" style="height: 10px;">
+          <div id="q-progress-bar" class="progress-bar bg-success" style="width: 6.6%;"></div>
+        </div>
+
+        <h5 id="q-question-text" class="fw-bold mb-4">Pertanyaan akan muncul di sini...</h5>
+        <div id="q-answer-area" class="mb-4"></div>
+
+        <div class="d-flex justify-content-between">
+          <button class="btn btn-outline-secondary btn-touch" id="btn-prev-q" onclick="navigasiKuis(-1)">
+            <i class="bi bi-arrow-left"></i> Sebelumnya
+          </button>
+          <button class="btn btn-primary btn-touch" id="btn-next-q" onclick="navigasiKuis(1)">
+            Berikutnya <i class="bi bi-arrow-right"></i>
+          </button>
+          <button class="btn btn-success btn-touch d-none" id="btn-submit-q" onclick="selesaiKuis()">
+            <i class="bi bi-send-check"></i> Kirim Jawaban
+          </button>
+        </div>
+      </div>
+
+      <!-- Hasil & Pembahasan Kuis -->
+      <div id="quiz-result" class="edu-card p-4 d-none">
+        <div class="text-center mb-4">
+          <h2 class="text-primary">Hasil Evaluasi Belajar</h2>
+          <p id="res-identitas" class="fw-bold fs-5 text-secondary"></p>
+          <div class="display-3 fw-bold text-success my-2" id="res-nilai">0</div>
+          <span class="badge fs-5 px-4 py-2 rounded-pill mb-2" id="res-predikat">-</span>
+          <p id="res-motivasi" class="lead mt-2 fw-semibold"></p>
+          <div id="res-sync-status" class="small text-muted">Menyimpan nilai ke Google Spreadsheet...</div>
+        </div>
+
+        <div class="row text-center g-3 mb-4">
+          <div class="col-4">
+            <div class="p-3 bg-light rounded-4">
+              <div class="fw-bold text-success fs-4" id="res-benar">0</div>
+              <small>Jawaban Benar</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 bg-light rounded-4">
+              <div class="fw-bold text-danger fs-4" id="res-salah">0</div>
+              <small>Jawaban Salah</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-3 bg-light rounded-4">
+              <div class="fw-bold text-primary fs-4" id="res-status">-</div>
+              <small>Status (KKM 70)</small>
+            </div>
+          </div>
+        </div>
+
+        <h4 class="text-primary mb-3"><i class="bi bi-journal-check me-2"></i>Pembahasan Lengkap</h4>
+        <div id="res-pembahasan"></div>
+      </div>
+    </section>
+
+    <!-- 10. MENU REKAPITULASI NILAI PESERTA DIDIK (DASHBOARD GURU) -->
+    <section id="sec-rekap" class="app-section">
+      <div class="edu-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2 no-print">
+          <div>
+            <h2 class="text-primary mb-0"><i class="bi bi-bar-chart-steps me-2"></i>Dashboard & Rekapitulasi Nilai</h2>
+            <small class="text-muted">Terintegrasi dengan Google Spreadsheet & Google Docs</small>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary" onclick="loadRekapGuru()">
+              <i class="bi bi-arrow-clockwise"></i> Lihat Rekap Nilai
+            </button>
+            <button class="btn btn-success" onclick="exportCSV()">
+              <i class="bi bi-filetype-csv"></i> Unduh CSV
+            </button>
+            <button class="btn btn-warning text-dark fw-bold" onclick="buatLaporanDocs()">
+              <i class="bi bi-file-earmark-word"></i> Buat Laporan Google Docs
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <i class="bi bi-printer"></i> Cetak Laporan
+            </button>
+          </div>
+        </div>
+
+        <!-- Notifikasi Link Google Docs -->
+        <div id="docs-alert" class="alert alert-success d-none no-print"></div>
+
+        <!-- Statistik Ringkas -->
+        <div class="row g-3 mb-4 text-center">
+          <div class="col-6 col-md-2">
+            <div class="p-3 bg-light rounded-4 border">
+              <small class="text-muted">Jumlah Siswa</small>
+              <h4 class="fw-bold text-primary mb-0" id="stat-total">0</h4>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="p-3 bg-light rounded-4 border">
+              <small class="text-muted">Rata-Rata</small>
+              <h4 class="fw-bold text-dark mb-0" id="stat-avg">0</h4>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="p-3 bg-light rounded-4 border">
+              <small class="text-muted">Tertinggi</small>
+              <h4 class="fw-bold text-success mb-0" id="stat-max">0</h4>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="p-3 bg-light rounded-4 border">
+              <small class="text-muted">Terendah</small>
+              <h4 class="fw-bold text-danger mb-0" id="stat-min">0</h4>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="p-3 bg-light rounded-4 border">
+              <small class="text-muted">Tuntas / Belum</small>
+              <h4 class="fw-bold text-info mb-0"><span id="stat-tuntas">0</span> / <span id="stat-belum">0</span></h4>
+            </div>
+          </div>
+          <div class="col-6 col-md-2">
+            <div class="p-3 bg-light rounded-4 border">
+              <small class="text-muted">Ketuntasan</small>
+              <h4 class="fw-bold text-warning mb-0" id="stat-persen">0%</h4>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grafik Hasil Belajar -->
+        <div class="row g-4 mb-4">
+          <div class="col-md-6 mx-auto">
+            <canvas id="chartHasilBelajar" height="180"></canvas>
+          </div>
+        </div>
+
+        <!-- Tabel Daftar Nilai -->
+        <div class="table-responsive">
+          <table class="table table-hover table-bordered align-middle">
+            <thead class="table-primary">
+              <tr>
+                <th>Waktu</th>
+                <th>Nama Peserta Didik</th>
+                <th>Kelas</th>
+                <th>Absen</th>
+                <th>Skor PG</th>
+                <th>Skor Isian</th>
+                <th>Benar/Salah</th>
+                <th>Nilai Akhir</th>
+                <th>Predikat</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-rekap-body">
+              <tr><td colspan="10" class="text-center text-muted">Klik tombol "Lihat Rekap Nilai" untuk memuat data terbaru.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // =========================================================================
+    // 1. NAVIGASI HALAMAN
+    // =========================================================================
+    function showSection(sectionId, btnEl) {
+      document.querySelectorAll('.app-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById('sec-' + sectionId).classList.add('active');
+      
+      if (btnEl) {
+        document.querySelectorAll('.nav-pill-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+      }
+      if (sectionId === 'eksplorasi' && !renderer) {
+        setTimeout(init3D, 100);
+      }
+      if (sectionId === 'rekap') {
+        loadRekapGuru();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function open3DShape(shape) {
+      showSection('eksplorasi');
+      setTimeout(() => set3DShape(shape), 150);
+    }
+
+    // =========================================================================
+    // 2. VISUALISASI 3D INTERAKTIF (THREE.JS)
+    // =========================================================================
+    let scene, camera, renderer, currentMesh, isWireframe = false, autoRotate = true;
+
+    function init3D() {
+      const container = document.getElementById('canvas3d-container');
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.z = 5;
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.innerHTML = '';
+      container.appendChild(renderer.domElement);
+
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+      dirLight.position.set(5, 5, 5);
+      scene.add(dirLight);
+
+      set3DShape('tabung');
+
+      // Kontrol Drag Mouse & Sentuh HP
+      let isDragging = false, prevX = 0, prevY = 0;
+      const onDown = (x, y) => { isDragging = true; prevX = x; prevY = y; };
+      const onMove = (x, y) => {
+        if (!isDragging || !currentMesh) return;
+        currentMesh.rotation.y += (x - prevX) * 0.01;
+        currentMesh.rotation.x += (y - prevY) * 0.01;
+        prevX = x; prevY = y;
+      };
+      const onUp = () => { isDragging = false; };
+
+      container.addEventListener('mousedown', e => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      container.addEventListener('touchstart', e => onDown(e.touches[0].clientX, e.touches[0].clientY));
+      container.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY));
+      container.addEventListener('touchend', onUp);
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (autoRotate && currentMesh && !isDragging) {
+          currentMesh.rotation.y += 0.01;
+        }
+        renderer.render(scene, camera);
+      }
+      animate();
+    }
+
+    function set3DShape(type) {
+      if (!scene) init3D();
+      if (currentMesh) scene.remove(currentMesh);
+
+      let geometry, color, title, desc;
+      if (type === 'tabung') {
+        geometry = new THREE.CylinderGeometry(1, 1, 2.2, 32);
+        color = 0x2563EB;
+        title = 'Model 3D: Tabung';
+        desc = 'Memiliki alas dan tutup berbentuk lingkaran sejajar serta selimut lengkung.';
+      } else if (type === 'kerucut') {
+        geometry = new THREE.ConeGeometry(1.2, 2.4, 32);
+        color = 0xF97316;
+        title = 'Model 3D: Kerucut';
+        desc = 'Memiliki 1 alas lingkaran, 1 titik puncak, dan garis pelukis (s).';
+      } else {
+        geometry = new THREE.SphereGeometry(1.3, 32, 32);
+        color = 0x10B981;
+        title = 'Model 3D: Bola';
+        desc = 'Memiliki 1 sisi lengkung penuh dengan jari-jari sama ke segala arah.';
+      }
+
+      const material = new THREE.MeshPhongMaterial({ color: color, wireframe: isWireframe, shininess: 80 });
+      currentMesh = new THREE.Mesh(geometry, material);
+      scene.add(currentMesh);
+
+      document.getElementById('info3d-title').innerText = title;
+      document.getElementById('info3d-desc').innerText = desc;
+    }
+
+    function toggleWireframe() {
+      isWireframe = !isWireframe;
+      if (currentMesh) currentMesh.material.wireframe = isWireframe;
+    }
+
+    function toggleAutoRotate() {
+      autoRotate = !autoRotate;
+    }
+
+    function update3DScale(val) {
+      document.getElementById('lbl-scale-r').innerText = val;
+      if (currentMesh) currentMesh.scale.set(val, 1, val);
+    }
+
+    // =========================================================================
+    // 3. SIMULASI KALKULATOR & LATIHAN SOAL MANDIRI
+    // =========================================================================
+    function toggleSimInputs() {
+      const shape = document.getElementById('sim-shape').value;
+      document.getElementById('sim-t-group').style.display = (shape === 'bola') ? 'none' : 'block';
+    }
+
+    function hitungSimulasi() {
+      const shape = document.getElementById('sim-shape').value;
+      const r = parseFloat(document.getElementById('sim-r').value);
+      const t = parseFloat(document.getElementById('sim-t').value);
+      const use227 = (r % 7 === 0);
+      const pi = use227 ? (22 / 7) : 3.14;
+      const piLabel = use227 ? '22/7' : '3,14';
+
+      let html = '';
+      if (shape === 'tabung') {
+        const vol = pi * r * r * t;
+        const lp = 2 * pi * r * (r + t);
+        html = `
+          <strong>Hasil Perhitungan Tabung ($\pi = ${piLabel}$):</strong><br>
+          • Volume = ${piLabel} × ${r}² × ${t} = <span class="text-primary fw-bold">${vol.toFixed(2)} cm³</span><br>
+          • Luas Permukaan = 2 × ${piLabel} × ${r} × (${r} + ${t}) = <span class="text-success fw-bold">${lp.toFixed(2)} cm²</span>
+        `;
+      } else if (shape === 'kerucut') {
+        const s = Math.sqrt(r * r + t * t);
+        const vol = (1 / 3) * pi * r * r * t;
+        const lp = pi * r * (r + s);
+        html = `
+          <strong>Hasil Perhitungan Kerucut ($\pi = ${piLabel}$):</strong><br>
+          • Garis pelukis ($s$) = √(${r}² + ${t}²) = <strong>${s.toFixed(2)} cm</strong><br>
+          • Volume = ⅓ × ${piLabel} × ${r}² × ${t} = <span class="text-primary fw-bold">${vol.toFixed(2)} cm³</span><br>
+          • Luas Permukaan = ${piLabel} × ${r} × (${r} + ${s.toFixed(2)}) = <span class="text-success fw-bold">${lp.toFixed(2)} cm²</span>
+        `;
+      } else {
+        const vol = (4 / 3) * pi * Math.pow(r, 3);
+        const lp = 4 * pi * r * r;
+        html = `
+          <strong>Hasil Perhitungan Bola ($\pi = ${piLabel}$):</strong><br>
+          • Volume = ⁴⁄₃ × ${piLabel} × ${r}³ = <span class="text-primary fw-bold">${vol.toFixed(2)} cm³</span><br>
+          • Luas Permukaan = 4 × ${piLabel} × ${r}² = <span class="text-success fw-bold">${lp.toFixed(2)} cm²</span>
+        `;
+      }
+      document.getElementById('sim-result').innerHTML = html;
+    }
+
+    // Bank Latihan Soal Mandiri
+    const bankLatihan = [
+      { kat: 'Tabung', soal: 'Sebuah tabung berjari-jari 7 cm dan tinggi 5 cm. Berapa volumenya (cm³)? (π = 22/7)', ans: 770 },
+      { kat: 'Kerucut', soal: 'Sebuah kerucut memiliki jari-jari 7 cm dan garis pelukis 10 cm. Berapa luas selimutnya (cm²)? (π = 22/7)', ans: 220 },
+      { kat: 'Bola', soal: 'Sebuah bola memiliki jari-jari 7 cm. Berapa luas permukaannya (cm²)? (π = 22/7)', ans: 616 },
+      { kat: 'Tabung', soal: 'Sebuah tabung memiliki diameter 14 cm dan tinggi 10 cm. Hitung luas selimutnya (cm²)! (π = 22/7)', ans: 440 }
+    ];
+    let idxLatihan = 0;
+
+    function cekLatihan() {
+      const userAns = parseFloat(document.getElementById('lat-jawaban').value);
+      const benar = bankLatihan[idxLatihan].ans;
+      const fb = document.getElementById('lat-feedback');
+      if (Math.abs(userAns - benar) <= 0.5) {
+        fb.innerHTML = '<span class="text-success"><i class="bi bi-check-circle-fill"></i> Hebat! Jawabanmu Benar (' + benar + ')!</span>';
+      } else {
+        fb.innerHTML = '<span class="text-danger"><i class="bi bi-x-circle-fill"></i> Kurang tepat. Coba hitung ulang atau gunakan Simulasi di samping!</span>';
+      }
+    }
+
+    function soalLatihanBaru() {
+      idxLatihan = (idxLatihan + 1) % bankLatihan.length;
+      document.getElementById('lat-kategori').innerText = bankLatihan[idxLatihan].kat;
+      document.getElementById('lat-soal').innerText = bankLatihan[idxLatihan].soal;
+      document.getElementById('lat-jawaban').value = '';
+      document.getElementById('lat-feedback').innerText = '';
+    }
+
+    // =========================================================================
+    // 4. TIGA GAME EDUKATIF
+    // =========================================================================
+    // GAME 1: Tebak Bangun Ruang
+    const g1Data = [
+      { ans: 'Kerucut', clue: 'Memiliki 1 alas lingkaran dan 1 titik puncak (seperti topi ulang tahun).', svg: '<svg width="120" height="120"><polygon points="60,10 20,100 100,100" fill="#F97316"/><ellipse cx="60" cy="100" rx="40" ry="10" fill="#EA580C"/></svg>' },
+      { ans: 'Tabung', clue: 'Memiliki 2 sisi lingkaran sejajar dan 1 sisi lengkung (seperti kaleng susu).', svg: '<svg width="120" height="120"><rect x="30" y="25" width="60" height="75" fill="#2563EB"/><ellipse cx="60" cy="25" rx="30" ry="10" fill="#60A5FA"/><ellipse cx="60" cy="100" rx="30" ry="10" fill="#1D4ED8"/></svg>' },
+      { ans: 'Bola', clue: 'Hanya memiliki 1 sisi lengkung, tidak punya rusuk maupun titik sudut.', svg: '<svg width="120" height="120"><circle cx="60" cy="60" r="45" fill="#10B981"/></svg>' }
+    ];
+    let g1Index = 0, g1Score = 0;
+
+    function renderGame1() {
+      const item = g1Data[g1Index % g1Data.length];
+      document.getElementById('g1-visual').innerHTML = item.svg;
+      document.getElementById('g1-clue').innerText = item.clue;
+      document.getElementById('g1-round').innerText = g1Index + 1;
+    }
+
+    function jawabGame1(pilihan) {
+      const item = g1Data[g1Index % g1Data.length];
+      const msg = document.getElementById('g1-msg');
+      if (pilihan === item.ans) {
+        g1Score += 20;
+        document.getElementById('g1-score').innerText = g1Score;
+        msg.innerHTML = '<span class="text-success">🎉 Benar! Ini adalah ' + item.ans + '!</span>';
+      } else {
+        msg.innerHTML = '<span class="text-danger">❌ Salah! Jawaban yang benar adalah ' + item.ans + '.</span>';
+      }
+      g1Index++;
+      setTimeout(() => { msg.innerText = ''; renderGame1(); }, 1300);
+    }
+    renderGame1();
+
+    // GAME 2: Petualangan Mencari Rumus
+    const g2Levels = [
+      { q: 'Level 1: Pilih rumus Volume Tabung!', opts: ['π × r² × t', '⅓ × π × r² × t', '4 × π × r²'], ans: 0 },
+      { q: 'Level 2: Pilih rumus Luas Selimut Kerucut!', opts: ['2 × π × r × t', 'π × r × s', '⁴⁄₃ × π × r³'], ans: 1 },
+      { q: 'Level 3: Pilih rumus Volume Bola!', opts: ['π × r × (r + s)', '⁴⁄₃ × π × r³', '2 × π × r × (r + t)'], ans: 1 },
+      { q: 'Level 4: Pilih rumus Luas Permukaan Bola!', opts: ['4 × π × r²', 'π × r² × t', '⅓ × π × r² × t'], ans: 0 },
+      { q: 'Level 5: Pilih rumus Luas Permukaan Tabung!', opts: ['π × r × s', '2 × π × r × (r + t)', '4 × π × r²'], ans: 1 }
+    ];
+    let g2Idx = 0, g2Score = 0;
+
+    function renderGame2() {
+      if (g2Idx >= g2Levels.length) {
+        document.getElementById('g2-question').innerHTML = '🏆 SELAMAT! Kamu Menamatkan Semua Level Petualangan Rumus!';
+        document.getElementById('g2-options').innerHTML = '<button class="btn btn-primary w-auto" onclick="g2Idx=0;g2Score=0;renderGame2()">Main Lagi</button>';
+        return;
+      }
+      const lvl = g2Levels[g2Idx];
+      document.getElementById('g2-level').innerText = g2Idx + 1;
+      document.getElementById('g2-score').innerText = g2Score;
+      document.getElementById('g2-question').innerText = lvl.q;
+      let html = '';
+      lvl.opts.forEach((o, i) => {
+        html += `<div class="col-md-4"><button class="btn btn-outline-primary w-100 btn-touch" onclick="jawabGame2(${i})">${o}</button></div>`;
+      });
+      document.getElementById('g2-options').innerHTML = html;
+    }
+
+    function jawabGame2(i) {
+      const msg = document.getElementById('g2-msg');
+      if (i === g2Levels[g2Idx].ans) {
+        g2Score += 20;
+        msg.innerHTML = '<span class="text-success">✨ Level Selesai! +20 Poin!</span>';
+        g2Idx++;
+        setTimeout(() => { msg.innerText = ''; renderGame2(); }, 1000);
+      } else {
+        msg.innerHTML = '<span class="text-danger">⚠️ Rumus belum tepat, coba pilih lagi!</span>';
+      }
+    }
+    renderGame2();
+
+    // GAME 3: Tantangan Hitung Cepat 60 Detik
+    let g3TimerInt, g3TimeLeft = 60, g3Score = 0, g3CurrentAns = 0;
+
+    function startGame3() {
+      g3TimeLeft = 60;
+      g3Score = 0;
+      document.getElementById('g3-score').innerText = 0;
+      nextSoalGame3();
+      clearInterval(g3TimerInt);
+      g3TimerInt = setInterval(() => {
+        g3TimeLeft--;
+        document.getElementById('g3-timer').innerText = g3TimeLeft;
+        if (g3TimeLeft <= 0) {
+          clearInterval(g3TimerInt);
+          endGame3();
+        }
+      }, 1000);
+    }
+
+    function nextSoalGame3() {
+      const r = 7;
+      const t = Math.floor(Math.random() * 10) + 3;
+      g3CurrentAns = 22 * 7 * t; // Volume tabung r=7
+      document.getElementById('g3-play-area').innerHTML = `
+        <h5 class="fw-bold mb-3">Volume Tabung jika r = 7 cm dan t = ${t} cm? (π = 22/7)</h5>
+        <div class="input-group mb-2 mx-auto" style="max-width: 300px;">
+          <input type="number" id="g3-input" class="form-control" placeholder="Jawaban...">
+          <button class="btn btn-primary fw-bold" onclick="submitGame3()">Jawab</button>
+        </div>
+      `;
+      document.getElementById('g3-input').focus();
+    }
+
+    function submitGame3() {
+      const val = parseFloat(document.getElementById('g3-input').value);
+      if (val === g3CurrentAns) {
+        g3Score += 20;
+        document.getElementById('g3-score').innerText = g3Score;
+      }
+      nextSoalGame3();
+    }
+
+    function endGame3() {
+      document.getElementById('g3-play-area').innerHTML = `
+        <h4 class="text-danger fw-bold">Waktu Habis!</h4>
+        <p class="fs-5">Skor Akhir Kamu: <strong>${g3Score} Poin</strong></p>
+        <button class="btn btn-success btn-touch" onclick="startGame3()">Main Lagi</button>
+      `;
+      const lb = document.getElementById('g3-leaderboard');
+      lb.innerHTML += `<li class="list-group-item d-flex justify-content-between bg-warning-subtle"><span>★ Kam*** (Baru)</span><strong>${g3Score} Poin</strong></li>`;
+    }
+
+    // =========================================================================
+    // 5. KUIS INTERAKTIF (15 SOAL: 10 PG + 5 ISIAN) & PENILAIAN OTOMATIS
+    // =========================================================================
+    const soalKuis = [
+      // 10 PILIHAN GANDA (Skor masing-masing = 6 poin -> Total 60 poin)
+      { tipe: 'pg', level: 'Mudah', q: '1. Banyaknya sisi pada bangun ruang tabung adalah...', opts: ['1 sisi', '2 sisi', '3 sisi', '4 sisi'], ans: 2, bahas: 'Tabung memiliki 3 sisi: alas (lingkaran), tutup (lingkaran), dan selimut (sisi lengkung).' },
+      { tipe: 'pg', level: 'Mudah', q: '2. Bentuk sisi alas dan tutup pada sebuah tabung adalah...', opts: ['Persegi', 'Segitiga', 'Lingkaran', 'Elips'], ans: 2, bahas: 'Alas dan tutup tabung berbentuk dua lingkaran yang kongruen.' },
+      { tipe: 'pg', level: 'Mudah', q: '3. Bangun ruang sisi lengkung yang tidak memiliki titik sudut maupun rusuk adalah...', opts: ['Tabung', 'Kerucut', 'Bola', 'Prisma'], ans: 2, bahas: 'Bola hanya tersusun atas satu sisi lengkung tertutup tanpa rusuk dan titik sudut.' },
+      { tipe: 'pg', level: 'Mudah', q: '4. Rumus volume kerucut dengan jari-jari r dan tinggi t adalah...', opts: ['π × r² × t', '⅓ × π × r² × t', '⁴⁄₃ × π × r³', 'π × r × s'], ans: 1, bahas: 'Volume kerucut adalah sepertiga dari volume tabung: ⅓ × π × r² × t.' },
+      { tipe: 'pg', level: 'Sedang', q: '5. Sebuah tabung berjari-jari 7 cm dan tinggi 10 cm. Volume tabung tersebut adalah... (π = 22/7)', opts: ['440 cm³', '770 cm³', '1.540 cm³', '3.080 cm³'], ans: 2, bahas: 'V = 22/7 × 7 × 7 × 10 = 1.540 cm³.' },
+      { tipe: 'pg', level: 'Sedang', q: '6. Sebuah kerucut memiliki jari-jari 6 cm dan tinggi 8 cm. Panjang garis pelukis (s) kerucut tersebut adalah...', opts: ['10 cm', '12 cm', '14 cm', '48 cm'], ans: 0, bahas: 's = √(r² + t²) = √(6² + 8²) = √(36 + 64) = √100 = 10 cm.' },
+      { tipe: 'pg', level: 'Sedang', q: '7. Luas selimut tabung yang memiliki jari-jari 14 cm dan tinggi 5 cm adalah... (π = 22/7)', opts: ['220 cm²', '440 cm²', '616 cm²', '880 cm²'], ans: 1, bahas: 'Luas selimut = 2 × 22/7 × 14 × 5 = 440 cm².' },
+      { tipe: 'pg', level: 'Sedang', q: '8. Luas permukaan bola yang berjari-jari 7 cm adalah... (π = 22/7)', opts: ['154 cm²', '308 cm²', '616 cm²', '1.232 cm²'], ans: 2, bahas: 'LP = 4 × π × r² = 4 × 22/7 × 7 × 7 = 616 cm².' },
+      { tipe: 'pg', level: 'Sulit', q: '9. Sebuah topi ulang tahun berbentuk kerucut memiliki jari-jari 7 cm dan garis pelukis 15 cm. Luas bahan kertas yang dibutuhkan untuk membuat selimut topi adalah... (π = 22/7)', opts: ['105 cm²', '220 cm²', '330 cm²', '484 cm²'], ans: 2, bahas: 'Luas selimut kerucut = π × r × s = 22/7 × 7 × 15 = 330 cm².' },
+      { tipe: 'pg', level: 'Sulit', q: '10. Perbandingan volume tabung dan volume kerucut yang memiliki jari-jari dan tinggi yang sama adalah...', opts: ['1 : 3', '3 : 1', '2 : 3', '4 : 3'], ans: 1, bahas: 'V tabung = πr²t dan V kerucut = ⅓πr²t, sehingga perbandingannya 3 : 1.' },
+
+      // 5 ISIAN SINGKAT (Skor masing-masing = 8 poin -> Total 40 poin. Total Keseluruhan = 100)
+      { tipe: 'isian', level: 'Mudah', q: '11. Jika diameter sebuah bola adalah 28 cm, maka panjang jari-jarinya adalah ... cm.', ans: '14', bahas: 'Jari-jari (r) = diameter / 2 = 28 / 2 = 14 cm.' },
+      { tipe: 'isian', level: 'Sedang', q: '12. Volume kerucut dengan jari-jari 7 cm dan tinggi 6 cm adalah ... cm³. (π = 22/7)', ans: '308', bahas: 'V = ⅓ × 22/7 × 7 × 7 × 6 = 22 × 7 × 2 = 308 cm³.' },
+      { tipe: 'isian', level: 'Sedang', q: '13. Luas permukaan tabung tertutup dengan jari-jari 7 cm dan tinggi 3 cm adalah ... cm². (π = 22/7)', ans: '440', bahas: 'LP = 2 × 22/7 × 7 × (7 + 3) = 44 × 10 = 440 cm².' },
+      { tipe: 'isian', level: 'Sulit', q: '14. Volume bola yang memiliki jari-jari 3 cm adalah ... cm³. (Gunakan π = 3,14)', ans: '113.04', bahas: 'V = ⁴⁄₃ × 3,14 × 3 × 3 × 3 = 4 × 3,14 × 9 = 113,04 cm³.' },
+      { tipe: 'isian', level: 'Sulit', q: '15. Sebuah tangki air berbentuk tabung berjari-jari 10 dm dan tinggi 10 dm. Volume tangki tersebut adalah ... liter (dm³). (π = 3,14)', ans: '3140', bahas: 'V = 3,14 × 10² × 10 = 3.140 dm³ = 3.140 liter.' }
+    ];
+
+    let qCurrentIdx = 0;
+    let userAnswers = new Array(soalKuis.length).fill(null);
+    let siswaInfo = {};
+
+    function mulaiKuis() {
+      const nama = document.getElementById('q-nama').value.trim();
+      const kelas = document.getElementById('q-kelas').value;
+      const absen = document.getElementById('q-absen').value.trim();
+
+      if (!nama || !absen) {
+        alert('Harap isi Nama Lengkap dan Nomor Absen terlebih dahulu!');
+        return;
+      }
+
+      siswaInfo = { nama, kelas, absen };
+      document.getElementById('quiz-intro').classList.add('d-none');
+      document.getElementById('quiz-play').classList.remove('d-none');
+      renderSoalKuis();
+    }
+
+    function renderSoalKuis() {
+      const s = soalKuis[qCurrentIdx];
+      document.getElementById('q-progress-text').innerText = `Soal ${qCurrentIdx + 1} dari ${soalKuis.length}`;
+      document.getElementById('q-level-badge').innerText = `Tingkat: ${s.level}`;
+      document.getElementById('q-progress-bar').style.width = `${((qCurrentIdx + 1) / soalKuis.length) * 100}%`;
+      document.getElementById('q-question-text').innerText = s.q;
+
+      const area = document.getElementById('q-answer-area');
+      if (s.tipe === 'pg') {
+        let html = '';
+        s.opts.forEach((opt, i) => {
+          const sel = (userAnswers[qCurrentIdx] === i) ? 'selected' : '';
+          html += `<button class="quiz-option ${sel}" onclick="pilihPG(${i})">${String.fromCharCode(65 + i)}. ${opt}</button>`;
+        });
+        area.innerHTML = html;
+      } else {
+        const val = userAnswers[qCurrentIdx] || '';
+        area.innerHTML = `
+          <label class="form-label fw-bold">Ketik jawaban angka saja (gunakan titik untuk desimal, misal 113.04):</label>
+          <input type="text" class="form-control form-control-lg" value="${val}" oninput="isiJawabanSingkat(this.value)" placeholder="Masukkan jawabanmu...">
+        `;
+      }
+
+      document.getElementById('btn-prev-q').disabled = (qCurrentIdx === 0);
+      if (qCurrentIdx === soalKuis.length - 1) {
+        document.getElementById('btn-next-q').classList.add('d-none');
+        document.getElementById('btn-submit-q').classList.remove('d-none');
+      } else {
+        document.getElementById('btn-next-q').classList.remove('d-none');
+        document.getElementById('btn-submit-q').classList.add('d-none');
+      }
+    }
+
+    function pilihPG(idx) {
+      userAnswers[qCurrentIdx] = idx;
+      renderSoalKuis();
+    }
+
+    function isiJawabanSingkat(val) {
+      userAnswers[qCurrentIdx] = val.trim().replace(',', '.');
+    }
+
+    function navigasiKuis(step) {
+      qCurrentIdx += step;
+      renderSoalKuis();
+    }
+
+    function selesaiKuis() {
+      if (!confirm('Apakah kamu yakin ingin mengirim jawaban? Jawaban tidak dapat diubah setelah dikirim.')) return;
+
+      let skorPG = 0, skorIsian = 0, benar = 0, salah = 0;
+      let pembahasanHTML = '';
+
+      soalKuis.forEach((s, idx) => {
+        const uAns = userAnswers[idx];
+        let isCorrect = false;
+
+        if (s.tipe === 'pg') {
+          isCorrect = (uAns === s.ans);
+          if (isCorrect) skorPG += 6;
+        } else {
+          isCorrect = (parseFloat(uAns) === parseFloat(s.ans));
+          if (isCorrect) skorIsian += 8;
+        }
+
+        if (isCorrect) benar++; else salah++;
+
+        const jawabanSiswaTeks = s.tipe === 'pg'
+          ? (uAns !== null ? s.opts[uAns] : 'Tidak dijawab')
+          : (uAns || 'Tidak dijawab');
+        const jawabanBenarTeks = s.tipe === 'pg' ? s.opts[s.ans] : s.ans;
+
+        pembahasanHTML += `
+          <div class="p-3 mb-2 rounded-3 border ${isCorrect ? 'border-success bg-success-subtle' : 'border-danger bg-danger-subtle'}">
+            <div class="fw-bold">${s.q}</div>
+            <div class="small mt-1">Jawabanmu: <strong>${jawabanSiswaTeks}</strong> | Kunci: <strong>${jawabanBenarTeks}</strong></div>
+            <div class="small text-dark mt-1"><i class="bi bi-info-circle"></i> <em>Pembahasan: ${s.bahas}</em></div>
+          </div>
+        `;
+      });
+
+      const nilaiAkhir = skorPG + skorIsian;
+      let predikat = '', motivasi = '', badgeClass = '';
+
+      if (nilaiAkhir >= 90) {
+        predikat = 'Sangat Baik';
+        motivasi = 'Luar biasa! Pemahamanmu tentang tabung, kerucut, dan bola sangat mengagumkan!';
+        badgeClass = 'bg-success';
+      } else if (nilaiAkhir >= 80) {
+        predikat = 'Baik';
+        motivasi = 'Kerja bagus! Kamu sudah menguasai sebagian besar konsep bangun ruang sisi lengkung.';
+        badgeClass = 'bg-primary';
+      } else if (nilaiAkhir >= 70) {
+        predikat = 'Cukup';
+        motivasi = 'Cukup baik! Perhatikan kembali langkah perhitungan pada pembahasan di bawah agar makin mahir.';
+        badgeClass = 'bg-warning text-dark';
+      } else {
+        predikat = 'Perlu Bimbingan';
+        motivasi = 'Jangan menyerah! Pelajari kembali materi & simulasi 3D, lalu coba berlatih lagi ya!';
+        badgeClass = 'bg-danger';
+      }
+
+      const status = nilaiAkhir >= 70 ? 'Tuntas' : 'Belum Tuntas';
+
+      // Tampilkan ke Layar
+      document.getElementById('quiz-play').classList.add('d-none');
+      document.getElementById('quiz-result').classList.remove('d-none');
+      document.getElementById('res-identitas').innerText = `${siswaInfo.nama} | Kelas ${siswaInfo.kelas} | Absen ${siswaInfo.absen}`;
+      document.getElementById('res-nilai').innerText = nilaiAkhir;
+      const predEl = document.getElementById('res-predikat');
+      predEl.innerText = predikat;
+      predEl.className = `badge fs-5 px-4 py-2 rounded-pill mb-2 ${badgeClass}`;
+      document.getElementById('res-motivasi').innerText = motivasi;
+      document.getElementById('res-benar').innerText = benar;
+      document.getElementById('res-salah').innerText = salah;
+      document.getElementById('res-status').innerText = status;
+      document.getElementById('res-pembahasan').innerHTML = pembahasanHTML;
+
+      // Kirim ke Google Apps Script -> Google Spreadsheet
+      const payload = {
+        nama: siswaInfo.nama,
+        kelas: siswaInfo.kelas,
+        absen: siswaInfo.absen,
+        skorPG,
+        skorIsian,
+        benar,
+        salah,
+        nilaiAkhir,
+        predikat,
+        status
+      };
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run
+          .withSuccessHandler(res => {
+            document.getElementById('res-sync-status').innerHTML = `<span class="text-success fw-bold"><i class="bi bi-cloud-check-fill"></i> ${res.message}</span>`;
+          })
+          .withFailureHandler(err => {
+            document.getElementById('res-sync-status').innerHTML = `<span class="text-danger">Gagal sinkronisasi cloud: ${err}</span>`;
+          })
+          .simpanHasilKuis(payload);
+      } else {
+        document.getElementById('res-sync-status').innerText = 'Mode Pratinjau Lokal (Deploy di Google Apps Script untuk menyimpan otomatis ke Spreadsheet).';
+      }
+    }
+
+    // =========================================================================
+    // 6. DASHBOARD GURU, CSV EXPORT & INTEGRASI GOOGLE DOCS
+    // =========================================================================
+    let cachedRekap = [];
+    let chartInstance = null;
+
+    function loadRekapGuru() {
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(res => {
+          if (res.success) {
+            cachedRekap = res.data;
+            renderDashboardGuru(res.data);
+          }
+        }).getRekapData();
+      }
+    }
+
+    function renderDashboardGuru(data) {
+      const tbody = document.getElementById('tabel-rekap-body');
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center">Belum ada data hasil kuis di Spreadsheet.</td></tr>';
+        return;
+      }
+
+      const total = data.length;
+      const nilaiArr = data.map(d => d.nilaiAkhir);
+      const maxVal = Math.max(...nilaiArr);
+      const minVal = Math.min(...nilaiArr);
+      const avgVal = (nilaiArr.reduce((a, b) => a + b, 0) / total).toFixed(1);
+      const tuntas = data.filter(d => d.status === 'Tuntas').length;
+      const belum = total - tuntas;
+      const persen = ((tuntas / total) * 100).toFixed(1);
+
+      document.getElementById('stat-total').innerText = total;
+      document.getElementById('stat-avg').innerText = avgVal;
+      document.getElementById('stat-max').innerText = maxVal;
+      document.getElementById('stat-min').innerText = minVal;
+      document.getElementById('stat-tuntas').innerText = tuntas;
+      document.getElementById('stat-belum').innerText = belum;
+      document.getElementById('stat-persen').innerText = persen + '%';
+
+      let rowsHTML = '';
+      data.forEach(d => {
+        rowsHTML += `
+          <tr>
+            <td class="small">${d.timestamp}</td>
+            <td class="fw-bold">${d.nama}</td>
+            <td>${d.kelas}</td>
+            <td>${d.absen}</td>
+            <td>${d.skorPG}</td>
+            <td>${d.skorIsian}</td>
+            <td>${d.benar} / ${d.salah}</td>
+            <td class="fw-bold text-primary">${d.nilaiAkhir}</td>
+            <td>${d.predikat}</td>
+            <td><span class="badge ${d.status === 'Tuntas' ? 'bg-success' : 'bg-danger'}">${d.status}</span></td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rowsHTML;
+
+      // Render Grafik Distribusi Predikat
+      const sb = data.filter(d => d.predikat === 'Sangat Baik').length;
+      const b = data.filter(d => d.predikat === 'Baik').length;
+      const c = data.filter(d => d.predikat === 'Cukup').length;
+      const pb = data.filter(d => d.predikat === 'Perlu Bimbingan').length;
+
+      const ctx = document.getElementById('chartHasilBelajar').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Sangat Baik (90-100)', 'Baik (80-89)', 'Cukup (70-79)', 'Perlu Bimbingan (<70)'],
+          datasets: [{
+            label: 'Jumlah Peserta Didik',
+            data: [sb, b, c, pb],
+            backgroundColor: ['#10B981', '#2563EB', '#F59E0B', '#EF4444'],
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function exportCSV() {
+      if (cachedRekap.length === 0) {
+        alert('Belum ada data untuk diunduh!');
+        return;
+      }
+      let csv = 'Timestamp,Nama Peserta Didik,Kelas,Nomor Absen,Skor PG,Skor Isian,Benar,Salah,Nilai Akhir,Predikat,Status Ketuntasan\n';
+      cachedRekap.forEach(r => {
+        csv += `"${r.timestamp}","${r.nama}","${r.kelas}",${r.absen},${r.skorPG},${r.skorIsian},${r.benar},${r.salah},${r.nilaiAkhir},"${r.predikat}","${r.status}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Rekap_Nilai_Bangun_Ruang_Sisi_Lengkung.csv';
+      link.click();
+    }
+
+    function buatLaporanDocs() {
+      const sekolah = prompt('Masukkan Nama Sekolah / MTs untuk kop laporan:', 'SMP Negeri 1 Nusantara');
+      if (!sekolah) return;
+
+      const alertBox = document.getElementById('docs-alert');
+      alertBox.classList.remove('d-none');
+      alertBox.innerHTML = '<i class="bi bi-hourglass-split"></i> Sedang membuat dokumen laporan di Google Docs...';
+
+      if (typeof google !== 'undefined' && google.script) {
+        google.script.run.withSuccessHandler(res => {
+          if (res.success) {
+            alertBox.innerHTML = `
+              <strong><i class="bi bi-check-circle-fill"></i> Laporan Google Docs Berhasil Dibuat!</strong><br>
+              Judul: ${res.title}<br>
+              <a href="${res.url}" target="_blank" class="btn btn-sm btn-success mt-2">
+                <i class="bi bi-box-arrow-up-right"></i> Buka Laporan di Google Docs
+              </a>
+            `;
+          } else {
+            alertBox.className = 'alert alert-danger no-print';
+            alertBox.innerText = res.message;
+          }
+        }).generateLaporanDocs({ sekolah });
+      } else {
+        alertBox.innerText = 'Fitur pembuatan Google Docs aktif setelah aplikasi di-deploy di Google Apps Script.';
+      }
+    }
+  </script>
+</body>
+</html>
